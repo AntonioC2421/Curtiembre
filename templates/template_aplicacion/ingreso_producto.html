@@ -3,10 +3,11 @@
 {% block main %}
 <link rel="stylesheet" href="{% static 'style/Producto/IngresoProducto.css' %}">
 
+
 <div class="IngresoProducto">
     <h5 class="title mb-0 p-2">Ingreso de Producto</h5>
     <div class="px-3 py-3">
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data" redirect="{% url 'IngresoProducto' %}">
             {% csrf_token %}
             <div class="row g-3 ml-0 mr-0">
                 {% if messages %}
@@ -14,12 +15,11 @@
                 <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
                     role="alert">
                     {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 {% endfor %}
                 {% endif %}
                 <section class="col-8">
-                    <!-- Imagen -->
+                    <!-- Datos de productos -->
                     <div class="mb-3">
                         <label for="id_imagen" class="form-label">Imagen:</label>
                         <input class="form-control" type="file" id="id_imagen" name="imagen">
@@ -27,7 +27,7 @@
 
                     <div class="mb-3">
                         <label for="id_nombre_producto" class="form-label">Nombre:</label>
-                        <input type="text" class="form-control" id="id_nombre_producto" name="nombre_producto"
+                        <input type="text" class="form-control" id="id_nombre_producto" name="nombre"
                             placeholder="Nombre del producto" required>
                     </div>
                 </section>
@@ -42,18 +42,20 @@
 
                 <section class="col-lg-6 col-md-6 col-sm-12">
                     <label class="form-label">Sede:</label>
+                    <!--DATOS DE PRODUCTO_SEDE-->
                     <div class="mb-3">
-                        {% for radio in data.Form_Producto_Sede.sede %}
+                        {% for s in data.sede %}
                         <div class="form-check">
-                            <input type="radio" class="form-check-input" name="sede" value="{{ radio.data.value }}"
-                                id="{{ radio.id_for_label }}" {% if radio.data.selected %}checked{% endif %} required>
-                            <label class="form-check-label" for="{{ radio.id_for_label }}">
-                                {{ radio.choice_label }}
+                            <input type="radio" class="form-check-input" name="sede" value="{{ s.id }}"
+                                id="sede_{{ s.id }}" required>
+                            <label class="form-check-label" for="sede_{{ s.id }}">
+                                {{ s.nombre }}
                             </label>
                         </div>
+                        {% empty %}
+                        <p class="text-danger">No hay sedes registradas en la base de datos.</p>
                         {% endfor %}
                     </div>
-
                     <!-- Cantidad -->
                     <div class="mb-3">
                         <label for="id_stock_sede" class="form-label">Cantidad:</label>
@@ -63,7 +65,7 @@
                 </section>
 
                 <section class="col-lg-6 col-md-6 col-sm-12">
-                    <!-- Proveedor con datalist -->
+                    <!-- Proveedor con datalist DATOS DE PRODUCTO -->
                     <div class="mb-4">
                         <label for="id_proveedor_nombre" class="form-label">Proveedor:</label>
                         <input class="form-control" list="datalistOptionsProveedor" id="id_proveedor_nombre"
@@ -75,7 +77,7 @@
                         </datalist>
                     </div>
 
-                    <!-- Tipo de producto con datalist -->
+                    <!-- Tipo de producto con datalist DATOS DE PRODUCTO -->
                     <div class="mb-3">
                         <label for="id_tipo_producto_nombre" class="form-label">Tipo de Producto:</label>
                         <input class="form-control" list="datalistOptionsTipos" id="id_tipo_producto_nombre"
@@ -98,30 +100,32 @@
             <a href="{% url 'Producto' %}" class="text-decoration-none text-white">Ver todos los productos</a>
         </button>
     </div>
-    
+
     <div class="container py-3">
         <p class="form-text text-center p-0 m-0">Ultimos 10 ingresos ...</p>
         <div class="tableproduct">
             <table class="table table-hover table-bordered">
                 <thead>
                     <tr>
-                        <th scope="col" style="width: 50px;">#</th>
+                        <th scope="col" style="width: 50px;"># Producto</th>
                         <th scope="col">Nombre</th>
                         <th scope="col">Sede</th>
                         <th scope="col">Proveedor</th>
                         <th scope="col">Tipo</th>
+                        <th scope="col">Stock</th>
                         <th scope="col">Añadir</th>
                     </tr>
                 </thead>
                 <tbody>
 
-                    {% for product in data_quantity %}
+                    {% for product in registros.productos %}
                     <tr>
                         <th scope="row">{{product.producto.id}}</th>
                         <td>{{product.producto.nombre}}</td>
                         <td>{{product.sede.nombre}}</td>
                         <td>{{product.producto.proveedor.nombre}}</td>
                         <td>{{product.producto.tipo_producto.nombre}}</td>
+                        <td>{{product.stock_sede}}</td>
                         <td><i class="bi bi-file-plus"></i></td>
                     </tr>
                     {% endfor %}

@@ -67,7 +67,7 @@
     <div class="col">
         <div class="card card-producto h-100">
 
-            {% if data.producto.imagen %}
+            {% if data.producto.imagen and data.producto.imagen.nombre %}
             <img src="{{ data.producto.imagen.url }}" class="card-img-top" alt="PhotoProduct">
             {% else %}
             <img src="{% static 'img/no_photo.jpg' %}" class="card-img-top" alt="PhotoProduct">
